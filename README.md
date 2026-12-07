@@ -1,10 +1,10 @@
-# Team M02: Backdoor defenses on BackdoorBench (ECE 424 midpoint)
+# Team M02: Backdoor defenses on BackdoorBench (ECE 424)
 
 **Team:** Shruthi Shankar (ss4592), Rahil Patel (rnp83), Ahmed Abouelkhir (aa2899)
 **Paper:** *BackdoorBench* (Wu et al., NeurIPS 2022)
 **Question:** how well do the FT and NC defenses remove BadNets and Blended backdoors on CIFAR-10 as the poisoning ratio drops (10%, 5%, 1%)?
 
-## Results so far (BadNets, 10% poisoning, seed 0, one run each)
+## Preliminary results (BadNets, 10% poisoning, seed 0, one run each)
 
 Model: `vgg19_bn_cifar` (Ahmed's modified VGG19-BN).
 
@@ -40,31 +40,18 @@ More detail and the other runs: [`logs/README.md`](logs/README.md).
 - **Blended:** NC flagged the target only at 10%, and that is borderline (anomaly index 2.11). At 5% it flagged nothing (index 1.48), so the model was unchanged. At 1% it flagged label 2, not the target (index 3.55). FT left most of the backdoor at 10% and 5% and reduced it somewhat at 1%.
 - One seed per cell, so we make no claim about trends across ratios or why Blended was harder. The Blended attack models were trained by Ahmed; all NC and FT runs by Rahil. Per-run logs and NC detection details: [`logs/README.md`](logs/README.md).
 
-### Evaluation: FT vs NC across model configurations
+### Evaluation: cross-attack comparison and poisoning-ratio stress test
 
-Shruthi implemented an evaluation pipeline that extracts the final
-attack and defense metrics from the existing experiment logs, computes
-ASR reduction and clean accuracy change, and generates a comparison
-CSV and visualization.
+The expanded December evaluation processes the archived November experimental evidence across the full six-setting matrix. It extracts clean accuracy, attack success rate and robust accuracy, computes changes in percentage points, checks the results against source CSVs, parses Neural Cleanse detection logs, and generates six figures. The original presentation snapshot is retained at `m02-final-snapshot`.
 
-The initial evaluation compares BadNets at 10% poisoning on stock
-VGG19-BN and Ahmed's modified VGG19-BN.
+- `evaluation/results_summary.csv`: 12 primary comparisons (modified VGG19-BN).
+- `evaluation/model_comparison.csv`: 4 supplementary comparisons of stock and modified VGG19-BN at BadNets 10%; 2 rows overlap with the primary matrix.
+- `evaluation/nc_detection_summary.csv`: 6 NC detection outcomes and source provenance.
+- `evaluation/figures/`: overall defense, cross-attack, poisoning-ratio, clean accuracy, robust accuracy and supplementary model comparison figures.
 
-| Model | Defense | Baseline ASR | Defended ASR | ASR reduction |
-|---|---|---|---|---|
-| Stock VGG19-BN | FT | 92.86% | 14.24% | 78.61 pp |
-| Stock VGG19-BN | NC | 92.86% | 0.98% | 91.88 pp |
-| Modified VGG19-BN | FT | 96.71% | 91.69% | 5.02 pp |
-| Modified VGG19-BN | NC | 96.71% | 1.08% | 95.63 pp |
+![Overall defense comparison](evaluation/figures/defense_comparison.png)
 
-![FT vs NC defense comparison](evaluation/defense_comparison.png)
-
-NC reduced ASR to approximately 1% for both model configurations.
-FT was substantially less effective on the modified model than on
-the stock model. The reason for this difference remains unverified.
-
-Evaluation scripts, generated results, and methodology are documented
-in [`evaluation/README.md`](evaluation/README.md).
+The two assigned evaluation experiments and failure diagnostics are documented in [`evaluation/README.md`](evaluation/README.md). The expanded analysis does not represent new model training. All findings are limited to the observed single-seed runs.
 
 ## Repo map
 
@@ -73,7 +60,7 @@ in [`evaluation/README.md`](evaluation/README.md).
 | `BadNets_Modified_VGG19BN + Results/` | Ahmed | Modified-model code, attack config, laptop run, and Ahmed's README with the attack steps |
 | `BadNets_GitHub/` | Ahmed | First run, PreAct-ResNet18 (supplementary) |
 | `logs/` | Rahil | Defense runs; see `logs/README.md` |
-| `evaluation/` | Shruthi | Evaluation scripts, ASR and clean accuracy comparisons, generated results CSV, visualization, and methodology. See `evaluation/README.md`. |
+| `evaluation/` | Shruthi | Evaluation scripts, CA/ASR/RA comparisons, independent CSV validation, NC detection diagnostics, generated results and figures, and methodology. See `evaluation/README.md`. |
 
 ## How to reproduce
 
@@ -111,35 +98,19 @@ For Blended, use the same commands with `--result_file blended_vgg19_cifar_0_1` 
 
 **5. Evaluation**
 
-The evaluation scripts use existing experiment summary CSV files
-in `logs/`. Retraining is not required to reproduce the comparisons.
-
-From the root of this repository, run:
-
-```bash
-python evaluation/compare_results.py
-```
-
-This generates `evaluation/results_summary.csv`.
-
-To generate the defense comparison visualization, install Matplotlib
-if necessary:
+From the root of the team repository, run:
 
 ```bash
 python -m pip install matplotlib
-```
-
-Then run:
-
-```bash
+python evaluation/compare_results.py
+python evaluation/validate_results.py
+python evaluation/analyze_nc.py
 python evaluation/plot_results.py
 ```
 
-This generates `evaluation/defense_comparison.png`.
+The evaluation requires Python 3.8 or newer and Matplotlib (use a version compatible with your Python environment). No GPU, model checkpoints, dataset download, or PyTorch installation is needed for this log-based evaluation. The scripts resolve paths relative to their own location. To record the local environment, run `python --version` and `python -m pip show matplotlib`.
 
-The evaluation currently covers the completed BadNets 10% poisoning
-experiments. Additional attack types and poisoning ratios will be
-included as their results become available.
+Expected outputs: 12 primary comparisons, 4 supplementary comparisons, 144 numeric validation checks, 6 NC detection outcomes, and 6 PNG figures in `evaluation/figures/`.
 
 ## Failures we hit
 1. `Weights only load failed`: PyTorch 2.6+ defaults `torch.load` to `weights_only=True`. Fixed by patch 1.
@@ -148,23 +119,12 @@ included as their results become available.
 4. A 2-epoch attack has no backdoor (ASR 8%). Check ASR before defending.
 
 ## Protocol
-- Clean accuracy is computed over all 10,000 test images. ASR is computed on the 9,000-image backdoor test set, which is consistent with excluding the 1,000 test images whose true label is already class 0. We have not yet confirmed in the BackdoorBench code that this is how the set is built; we will confirm it before the final report.
-- Matrix: 2 attacks x 2 defenses x 3 ratios. **Done:** NC and FT on BadNets and Blended at 10%, 5% and 1% (12 defense runs). **Remaining:** tuning the defenses on a validation split, then the final evaluation.
-- All runs so far use default defense settings (FT at 30 epochs instead of 100). Final runs will tune on a validation split, then evaluate once on test.
-- All numbers are single-seed baselines.
-- Midpoint evaluation: The existing BadNets 10% poisoning results
-  are compared across stock VGG19-BN and modified VGG19-BN.
-- Evaluation metrics: ASR reduction is calculated as baseline ASR
-  minus defended ASR. Clean accuracy change is calculated as
-  defended clean accuracy minus baseline clean accuracy.
-  Both differences are reported in percentage points.
-- Evaluation implementation: `evaluation/compare_results.py`
-  extracts metrics from the existing experiment summary CSV files.
-  `evaluation/plot_results.py` visualizes the defended ASR values.
-- Current limitations: Cross-attack comparisons, poisoning-ratio
-  stress testing, and repeated-seed analysis remain incomplete.
-  The observed difference in FT effectiveness between models
-  has not yet been explained.
+- Clean accuracy (CA) uses all 10,000 clean CIFAR-10 test images. ASR and robust accuracy (RA) use the 9,000 triggered test images whose original class is not the target (label 0, airplane). This was verified against the pinned upstream implementation: [`utils/backdoor_generate_poison_index.py`](https://github.com/SCLBD/BackdoorBench/blob/f02e3534645f0ee63d6848653062cd6c0d6c400d/utils/backdoor_generate_poison_index.py#L34-L36) selects non-target labels at test time; [`attack/badnet.py`](https://github.com/SCLBD/BackdoorBench/blob/f02e3534645f0ee63d6848653062cd6c0d6c400d/attack/badnet.py#L145-L162) subsets the test dataset to these selected indices; [`attack/blended.py`](https://github.com/SCLBD/BackdoorBench/blob/f02e3534645f0ee63d6848653062cd6c0d6c400d/attack/blended.py#L23-L26) inherits the same dataset preparation. All six archived attack logs record `poison num:9000.0,real pratio:0.9`. The defenses reuse the saved backdoor test set. The trainer computes ASR against the modified labels and RA against the original labels; see [`utils/trainer_cls.py`](https://github.com/SCLBD/BackdoorBench/blob/f02e3534645f0ee63d6848653062cd6c0d6c400d/utils/trainer_cls.py#L1597-L1626) and its [`all_acc` function](https://github.com/SCLBD/BackdoorBench/blob/f02e3534645f0ee63d6848653062cd6c0d6c400d/utils/trainer_cls.py#L545-L550).
+- Matrix: 2 attacks × 2 defenses × 3 poisoning ratios. All 12 primary defense outcomes are recorded, including the NC no-detection case. The supplementary stock model comparison is separate.
+- The recorded experiments used largely default defense settings (FT at 30 epochs instead of 100). The proposed validation-split tuning has not been performed; the reported results are fixed-setting, single-seed observations. Test metrics are recorded during the original training procedures; the evaluation uses final recorded values, not a newly held-out evaluation.
+- The evaluation compares residual ASR, CA and RA and their changes. ASR reduction = baseline ASR − defended ASR; CA and RA changes = defended − baseline. Changes are in percentage points.
+- The full post-processing procedure is implemented in `evaluation/compare_results.py`, `evaluation/validate_results.py`, `evaluation/analyze_nc.py` and `evaluation/plot_results.py`. See the evaluation README for source mapping, results and limitations.
+- Limitations: no repeated-seed analysis or validation tuning; no established causal explanation for the stock-versus-modified FT difference; no independent model inference in the evaluation harness.
 
 ## Deviations from the proposal
 - **Model:** the proposal specified VGG19. We use a modified VGG19-BN (`vgg19_bn_cifar`) as the main model, and also report stock `vgg19_bn`. **Why:** Ahmed's first run with stock `vgg19_bn` on his laptop setup collapsed. The model predicted class 0 for all 10,000 clean test images (about 10% clean accuracy, 100% ASR). His clean-only tests showed that replacing the pooling layer with `AdaptiveAvgPool2d((1, 1))` and the classifier with a single `Linear(512, 10)` let the model learn CIFAR-10 (83.12% clean accuracy after 8 epochs). The stock `vgg19_bn` did not collapse in Rahil's Colab run, so the cause appears to be setup-specific; we did not isolate it. We kept one architecture per comparison and do not mix the two in one table. The BackdoorBench paper describes its VGG-19 as without batch norm, so our numbers are not directly comparable to the paper's. We were told that switching models is acceptable provided the reason is documented in the README, which this bullet does.
@@ -177,6 +137,6 @@ included as their results become available.
 |---|---|
 | 1. Runnable baseline | How to reproduce, above |
 | 2. Trace and sanity check | **Fallback trace:** `logs/rahil_badnet_0_1_local/`. A 2-epoch model had no backdoor; the 30-epoch models reach ASR 0.93 to 0.97 and NC flags the true target. |
-| 3. Bounded contribution | Failure analysis of FT and NC as poisoning drops, with per-case results beside totals. First finding: FT's residual ASR at 10% was 0.14 on stock `vgg19_bn` but 0.92 on `vgg19_bn_cifar`. Initial comparison scripts and results are in `evaluation/`. |
+| 3. Bounded contribution | Failure analysis of FT and NC as poisoning drops, with per-case results beside totals. First finding: FT's residual ASR at 10% was 0.14 on stock `vgg19_bn` but 0.92 on `vgg19_bn_cifar`. The preliminary comparison was subsequently expanded to all six primary settings; scripts and results are in `evaluation/`. |
 | 4. Member evidence | Commits by `aa2899` (attack), `patel1597` (defenses), `ShruthiS114` (evaluation) |
 | 5. Protocol and logs | Experimental protocol above, attack and defense logs in `logs/`, and evaluation methodology, scripts, and generated results in `evaluation/`. |

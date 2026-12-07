@@ -1,0 +1,7 @@
+attack,poisoning_ratio,true_target,flagged_labels,outcome,lowest_norm_label,lowest_mask_norm,median_norm,scaled_mad,reconstructed_max_anomaly_index,nc_log_source,baseline_asr,defended_asr,asr_reduction_pp,defended_ra
+BadNets,10%,0,0,correct_target,0,5.0881,73.6775,26.109,2.627,logs/rahil_vgg19_cifar_0_1/defense/nc/log/2026_11_05_06_27_22.log,96.71,1.08,95.63,90.33
+BadNets,5%,0,0,correct_target,0,2.9158,65.8964,11.9548,5.268,logs/rahil_badnet_5pct/defense/nc/log/2026_11_14_00_19_28.log,94.81,1.1,93.71,90.78
+BadNets,1%,0,0,correct_target,0,5.2402,75.8654,15.6127,4.524,logs/rahil_badnet_1pct/defense/nc/log/2026_11_14_01_21_47.log,82.99,1.12,81.87,90.98
+Blended,10%,0,0,correct_target,0,38.8521,78.2768,18.6557,2.113,logs/rahil_blended_10pct/defense/nc/log/2026_11_24_01_46_25.log,99.82,14.08,85.74,64.77
+Blended,5%,0,none,no_detection,7,40.6115,76.1088,23.9793,1.48,logs/rahil_blended_5pct/defense/nc/log/2026_11_24_02_33_35.log,99.31,99.31,0.0,0.61
+Blended,1%,0,2,wrong_target,2,47.5337,84.1918,10.3133,3.554,logs/rahil_blended_1pct/defense/nc/log/2026_11_24_03_02_37.log,93.19,87.81,5.38,11.1

@@ -1,0 +1,5 @@
+model,attack,poisoning_ratio,defense,baseline_clean_accuracy,baseline_asr,baseline_ra,defended_clean_accuracy,defended_asr,defended_ra,asr_reduction_pp,clean_accuracy_change_pp,ra_change_pp,status,baseline_source,defense_source,defense_row
+Stock VGG19-BN,BadNets,10%,FT,86.29,92.86,6.42,87.49,14.24,77.2,78.61,1.2,70.78,defense_evaluated,logs/rahil_badnet_0_1_local/attack_df_summary.csv,logs/rahil_badnet_0_1_local/defense/ft/ft_df_summary.csv,last
+Stock VGG19-BN,BadNets,10%,NC,86.29,92.86,6.42,88.24,0.98,88.42,91.88,1.95,82.0,defense_evaluated,logs/rahil_badnet_0_1_local/attack_df_summary.csv,logs/rahil_badnet_0_1_local/defense/nc/nc_df_summary.csv,last
+Modified VGG19-BN,BadNets,10%,FT,87.62,96.71,2.9,90.41,91.69,7.78,5.02,2.79,4.88,defense_evaluated,logs/rahil_vgg19_cifar_0_1/attack_df_summary.csv,logs/rahil_vgg19_cifar_0_1/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,BadNets,10%,NC,87.62,96.71,2.9,90.61,1.08,90.33,95.63,2.99,87.43,defense_evaluated,logs/rahil_vgg19_cifar_0_1/attack_df_summary.csv,logs/rahil_vgg19_cifar_0_1/defense/nc/nc_df_summary.csv,last

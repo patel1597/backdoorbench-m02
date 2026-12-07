@@ -1,5 +1,13 @@
-model,attack,poisoning_ratio,defense,baseline_clean_accuracy,baseline_asr,defended_clean_accuracy,defended_asr,asr_reduction_pp,clean_accuracy_change_pp
-Stock VGG19-BN,BadNets,10%,FT,86.29,92.86,87.49,14.24,78.61,1.2
-Stock VGG19-BN,BadNets,10%,NC,86.29,92.86,88.24,0.98,91.88,1.95
-Modified VGG19-BN,BadNets,10%,FT,87.62,96.71,90.41,91.69,5.02,2.79
-Modified VGG19-BN,BadNets,10%,NC,87.62,96.71,90.61,1.08,95.63,2.99
+model,attack,poisoning_ratio,defense,baseline_clean_accuracy,baseline_asr,baseline_ra,defended_clean_accuracy,defended_asr,defended_ra,asr_reduction_pp,clean_accuracy_change_pp,ra_change_pp,status,baseline_source,defense_source,defense_row
+Modified VGG19-BN,BadNets,10%,FT,87.62,96.71,2.9,90.41,91.69,7.78,5.02,2.79,4.88,defense_evaluated,logs/rahil_vgg19_cifar_0_1/attack_df_summary.csv,logs/rahil_vgg19_cifar_0_1/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,BadNets,10%,NC,87.62,96.71,2.9,90.61,1.08,90.33,95.63,2.99,87.43,defense_evaluated,logs/rahil_vgg19_cifar_0_1/attack_df_summary.csv,logs/rahil_vgg19_cifar_0_1/defense/nc/nc_df_summary.csv,last
+Modified VGG19-BN,BadNets,5%,FT,88.18,94.81,4.72,90.69,88.97,10.47,5.84,2.51,5.74,defense_evaluated,logs/rahil_badnet_5pct/attack_df_summary.csv,logs/rahil_badnet_5pct/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,BadNets,5%,NC,88.18,94.81,4.72,91.24,1.1,90.78,93.71,3.06,86.06,defense_evaluated,logs/rahil_badnet_5pct/attack_df_summary.csv,logs/rahil_badnet_5pct/defense/nc/nc_df_summary.csv,last
+Modified VGG19-BN,BadNets,1%,FT,87.59,82.99,15.49,90.67,69.36,29.07,13.63,3.08,13.58,defense_evaluated,logs/rahil_badnet_1pct/attack_df_summary.csv,logs/rahil_badnet_1pct/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,BadNets,1%,NC,87.59,82.99,15.49,91.18,1.12,90.98,81.87,3.59,75.49,defense_evaluated,logs/rahil_badnet_1pct/attack_df_summary.csv,logs/rahil_badnet_1pct/defense/nc/nc_df_summary.csv,last
+Modified VGG19-BN,Blended,10%,FT,86.97,99.82,0.17,90.34,98.08,1.72,1.74,3.37,1.56,defense_evaluated,logs/rahil_blended_10pct/attack_df_summary.csv,logs/rahil_blended_10pct/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,Blended,10%,NC,86.97,99.82,0.17,90.3,14.08,64.77,85.74,3.33,64.6,defense_evaluated,logs/rahil_blended_10pct/attack_df_summary.csv,logs/rahil_blended_10pct/defense/nc/nc_df_summary.csv,last
+Modified VGG19-BN,Blended,5%,FT,87.23,99.31,0.61,90.9,97.48,2.36,1.83,3.67,1.74,defense_evaluated,logs/rahil_blended_5pct/attack_df_summary.csv,logs/rahil_blended_5pct/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,Blended,5%,NC,87.23,99.31,0.61,87.22,99.31,0.61,0.0,-0.01,0.0,not_detected_no_unlearning,logs/rahil_blended_5pct/attack_df_summary.csv,logs/rahil_blended_5pct/defense/nc/nc_df_summary.csv,0
+Modified VGG19-BN,Blended,1%,FT,87.58,93.19,5.91,90.75,81.89,15.86,11.3,3.17,9.94,defense_evaluated,logs/rahil_blended_1pct/attack_df_summary.csv,logs/rahil_blended_1pct/defense/ft/ft_df_summary.csv,last
+Modified VGG19-BN,Blended,1%,NC,87.58,93.19,5.91,90.48,87.81,11.1,5.38,2.9,5.19,defense_evaluated,logs/rahil_blended_1pct/attack_df_summary.csv,logs/rahil_blended_1pct/defense/nc/nc_df_summary.csv,last
